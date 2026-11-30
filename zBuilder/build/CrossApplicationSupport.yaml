@@ -1,0 +1,57 @@
+version: 1.0.0
+tasks:
+
+  # ---------------------------------------------------------------------------
+  # PackageInit — downloads upstream build packages from the artifact
+  # repository, stages source artifacts in the workspace, and uploads binary
+  # artifacts (OBJ, MAPCOPY) to z/OS datasets before compilation begins.
+  # Runs as the first step of the 'pipeline' lifecycle, before ImpactAnalysis.
+  # ---------------------------------------------------------------------------
+  - task: PackageInit
+    variables:
+
+      # Artifact repository connection — should match Publish settings above
+      - name: type # Type of artifact repository.
+        value: artifactory # Valid values: "artifactory", "nexus".
+      - name: url # Base URL of the artifact repository.
+        value: http://10.3.20.231:8081/artifactory # Example: "https://artifactory.example.com/artifactory" or "https://nexus.example.com"
+
+      # Import dataset mappings — PackageInit uploads ONLY public
+      # non-source artifacts from declared import build packages to these datasets.
+      # Source artifacts (copybooks) remain in the workspace staging area and are
+      # resolved by the compiler's search path (packageSearchPath in Cobol.yaml).
+      - name: importDatasets
+        value:
+          # Object decks (OBJ) — consumed at link time via SYSLIB in LinkEdit.yaml
+          - name: "${HLQ}.IMPORTS.OBJ"
+            options: "cyl space(1,1) lrecl(80) dsorg(PO) recfm(F,B) dsntype(library)"
+            deployTypes:
+              - OBJ
+            copyMode: "BINARY"
+          # Generated BMS map copybooks (MAPCOPY) — consumed at compile time via
+          # SYSLIB in Cobol.yaml. deployType MAPCOPY matches the BMS CopyGen step
+          # output defined in BMS.yaml.
+          - name: "${HLQ}.IMPORTS.BMS.COPY"
+            options: "cyl space(1,1) lrecl(80) dsorg(PO) recfm(F,B) dsntype(library)"
+            deployTypes:
+              - MAPCOPY
+            copyMode: "TEXT"
+
+      # Baseline dataset mappings — PackageInit uploads BOTH public and
+      # private artifacts from the baseline build package here. Baseline OBJ
+      # lands in the same dataset as current-build OBJ so the linker finds
+      # both naturally, with current-build members overwriting baseline members.
+      - name: baselineDatasets
+        value:
+          - name: "${HLQ}.OBJ"
+            options: "cyl space(1,1) lrecl(80) dsorg(PO) recfm(F,B) dsntype(library)"
+            deployTypes:
+              - OBJ
+            copyMode: "BINARY"
+
+      # Persistent cache directory for downloaded build package TAR files.
+      # Shared across all builds and workspaces on this system.
+      # Default: $HOME/.dbb/cache/imports/
+      # Override with an absolute path if a different location is needed.
+      # - name: persistentCacheDirectory
+      #   value: "/absolute/path/to/cache"
