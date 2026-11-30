@@ -15,15 +15,15 @@ version: 1.0.0
 # Import language task configurations
 #########################################################
 include: 
-  - file: Transfer.yaml
-  - file: BMS.yaml
-  - file: Cobol.yaml
-  - file: CobolTestcase.yaml
-  - file: CPP.yaml
-  - file: Assembler.yaml
-  - file: PLI.yaml
-  - file: REXX.yaml
-  - file: LinkEdit.yaml
+  - file: languages/Transfer.yaml
+  - file: languages/BMS.yaml
+  - file: languages/Cobol.yaml
+  - file: languages/CobolTestcase.yaml
+  - file: languages/CPP.yaml
+  - file: languages/Assembler.yaml
+  - file: languages/PLI.yaml
+  - file: languages/REXX.yaml
+  - file: languages/LinkEdit.yaml
 
 ############################################################################ 
 # stage: Languages used to create a reusable list of language configurations

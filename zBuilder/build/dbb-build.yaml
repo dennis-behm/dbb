@@ -15,6 +15,7 @@ include:
   # language configuration files from #DBB_HOME/samples/languages
   # to your $DBB_BUILD directory before executing zBuilder.
   - file: Languages.yaml
+  - file: CrossApplicationSupport.yaml
 
 #########################################
 # Executable build lifecycles
@@ -68,6 +69,7 @@ lifecycles:
       - Start
       - ScannerInit
       - MetadataInit
+      - PackageInit      # Downloads and stages cross-application dependencies
       - ImpactAnalysis
       - Languages    # Defined in Languages.yaml
       - task: Package
@@ -161,6 +163,7 @@ lifecycles:
       - ScannerInit
       - MetadataInit
       #- FullAnalysis
+      - PackageInit      # Downloads and stages cross-application dependencies
       - ImpactAnalysis
       - Languages    # Defined in Languages.yaml
       - task: Package
